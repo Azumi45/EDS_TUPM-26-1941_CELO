@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Signed Out | ENV-01 Portal{% endblock %}
+
+{% block content %}
+<div class="auth-stage">
+    <div class="atmo-particle"></div>
+    <div class="atmo-particle"></div>
+    <div class="atmo-wave"></div>
+
+    <div class="auth-card" style="text-align: center;">
+        <span class="pulse-badge">SESSION TERMINATED</span>
+        <h2>You Have Signed Out</h2>
+        <p class="auth-subtitle">
+            Session closed safely for <strong>{{ user_email }}</strong>. Protected ENV-01 datasets and visualizations are now locked.
+        </p>
+        <div style="display: flex; gap: 12px; justify-content: center; margin-top: 20px;">
+            <a href="{{ url_for('login') }}" class="btn btn-accent">Sign In Again</a>
+            <a href="{{ url_for('home') }}" class="btn">Return Home</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

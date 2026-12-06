@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Methodology | ENV-01{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2 style="margin-top: 0; color: #4A0E12;">Research Methodology &amp; Scientific Scope (ENV-01)</h2>
+    <p style="line-height: 1.6;">
+        This application implements an automated, modular Python data pipeline built with <strong>Pandas</strong>, <strong>NumPy</strong>, <strong>SciPy</strong>, <strong>Matplotlib</strong>, and <strong>Plotly</strong> to investigate how surface meteorological conditions relate to Carbon Monoxide (CO) accumulation.
+    </p>
+
+    <div class="alert alert-warning" style="margin: 18px 0;">
+        <strong>Scientific Interpretation Caveat:</strong> While low surface temperatures and stagnant wind speeds strongly coincide with elevated ground-level CO concentrations during winter months, surface meteorological measurements alone establish <em>meteorological trapping associations</em> rather than directly confirming an upper-air vertical thermal inversion layer.
+    </div>
+
+        <h3 style="color: #8B1E24;">Processing Stages</h3>
+    <ol style="line-height: 1.75;">
+        <li><strong>Data Ingestion:</strong> Loads <code>PRSA_Data_Aotizhongxin_20130301-20170228.csv</code> and validates required columns and data types.</li>
+        <li><strong>Data Standardization:</strong> Converts numeric sensor fields and constructs ISO timestamps while recording any conversion failures.</li>
+        <li><strong>Subset Filtering:</strong> Applies the unique filter criteria (<code>station == 'Aotizhongxin'</code> and <code>year == 2016</code>) to isolate 8,784 hourly records.</li>
+        <li><strong>Data Cleaning:</strong> Removes duplicate timestamps, flags physically invalid readings, applies listwise deletion to incomplete sensor rows (8,784 &rarr; 8,649 validated records), and assigns seasonal groups.</li>
+        <li><strong>Statistical Modeling:</strong> Computes sample mean, median, standard deviation (<code>ddof=1</code>), variance (<code>ddof=1</code>), skewness, IQR fences, Pearson correlation (<em>r</em>), and Winter (DJF) vs. Summer (JJA) group comparisons using NumPy and SciPy.</li>
+        <li><strong>Static Visualization:</strong> Generates 3 high-DPI Matplotlib figures (CO histogram, Winter vs. Summer boxplot, and CO vs. Temperature/Wind scatter plot) saved to <code>outputs/static/</code>.</li>
+        <li><strong>Animated Visualization:</strong> Builds 2 playable Plotly HTML animations with Play/Pause playback controls saved to <code>outputs/animations/</code>.</li>
+        <li><strong>Export &amp; Persistence:</strong> Saves the cleaned dataset (<code>cleaned_aotizhongxin_2016.csv</code>) and statistical summary tables (<code>analysis_results.json</code>) to <code>outputs/tables/</code> for dashboard display and download.</li>
+    </ol>
+</div>
+{% endblock %}

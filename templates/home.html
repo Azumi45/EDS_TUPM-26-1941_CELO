@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Home | ENV-01 Atmospheric Analytics{% endblock %}
+
+{% block content %}
+<div class="card" style="background: linear-gradient(135deg, #4A0E12, #8B1E24); color: #FFF; padding: 34px 28px;">
+    <span class="pulse-badge" style="background: rgba(255,255,255,0.15); color: #FFD2B3;">TOPIC ID: {{ topic_id }} &bull; ENVIRONMENTAL ENGINEERING</span>
+    <h2 style="margin: 8px 0 12px; font-size: 1.85rem;">Thermal Inversion &amp; Carbon Monoxide (CO) Trapping Analytics</h2>
+    <p style="max-width: 780px; line-height: 1.6; color: #F5DADF; margin-bottom: 22px;">
+        An interactive engineering data science platform examining hourly Carbon Monoxide (CO) variation alongside surface temperature, wind speed, and atmospheric pressure at the <strong>Aotizhongxin Monitoring Station (2016)</strong>.
+    </p>
+
+    {% if current_user.is_authenticated %}
+        <a href="{{ url_for('dashboard') }}" class="btn btn-accent">Open Research Dashboard &rarr;</a>
+    {% else %}
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <a href="{{ url_for('login') }}" class="btn btn-accent">Sign In to View Dashboard</a>
+            <a href="{{ url_for('register') }}" class="btn" style="background: rgba(255,255,255,0.18);">Register New Account</a>
+        </div>
+    {% endif %}
+</div>
+
+<div class="grid-3">
+    <div class="card">
+        <h3 style="margin-top: 0; color: #4A0E12;">Researcher Profile</h3>
+        <p><strong>Name:</strong> {{ student_name }}</p>
+        <p><strong>Student ID:</strong> {{ student_id }}</p>
+        <p><strong>Section:</strong> {{ section }}</p>
+        <p style="margin-bottom: 0;"><strong>Assigned Pillar:</strong> Pillar 1 (ENV-01)</p>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-top: 0; color: #4A0E12;">Dataset &amp; Unique Filter</h3>
+        <p><strong>Source:</strong> Beijing Multi-Site Air-Quality Dataset (UCI / Kaggle)</p>
+        <p><strong>Station Filter:</strong> <code>station == 'Aotizhongxin'</code></p>
+        <p style="margin-bottom: 0;"><strong>Temporal Filter:</strong> <code>year == 2016</code> (8,649 clean hourly records)</p>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-top: 0; color: #4A0E12;">Analytical Scope</h3>
+        <p>Evaluates descriptive metrics (NumPy <code>ddof=1</code>), IQR outlier detection, Pearson correlation, Winter vs. Summer comparisons, 3 static figures, and 2 playable animations.</p>
+    </div>
+</div>
+{% endblock %}

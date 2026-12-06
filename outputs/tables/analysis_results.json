@@ -1,0 +1,234 @@
+{
+    "topic_id": "ENV-01",
+    "project_title": "Surface Meteorological Conditions and Carbon Monoxide (CO) Accumulation Analysis in Aotizhongxin (2016)",
+    "dataset_source": "Beijing Multi-Site Air-Quality Data Set (UCI / Kaggle - Aotizhongxin Station)",
+    "filter_description": "Station == \"Aotizhongxin\" AND Year == 2016",
+    "cleaning_summary": {
+        "initial_filtered_rows": 8784,
+        "duplicates_removed": 0,
+        "invalid_values_removed": 0,
+        "missing_rows_dropped": 135,
+        "final_clean_rows": 8649,
+        "missing_counts_by_column": {
+            "CO": 128,
+            "TEMP": 7,
+            "PRES": 7,
+            "DEWP": 7,
+            "WSPM": 5,
+            "timestamp": 0
+        },
+        "conversion_failures": {
+            "CO": 0,
+            "TEMP": 0,
+            "PRES": 0,
+            "DEWP": 0,
+            "WSPM": 0,
+            "timestamp": 0
+        },
+        "imputation_rule": "Listwise deletion of incomplete rows to preserve measured sensor integrity without synthetic interpolation."
+    },
+    "statistics": {
+        "ddof_note": "Sample statistics computed using ddof=1.",
+        "descriptive": {
+            "CO": {
+                "unit": "ug/m^3",
+                "count": 8649,
+                "mean": 1195.468,
+                "median": 800.0,
+                "std_ddof1": 1199.404,
+                "variance_ddof1": 1438571.038
+            },
+            "TEMP": {
+                "unit": "deg C",
+                "count": 8649,
+                "mean": 13.789,
+                "median": 14.7,
+                "std_ddof1": 11.911,
+                "variance_ddof1": 141.877
+            },
+            "WSPM": {
+                "unit": "m/s",
+                "count": 8649,
+                "mean": 1.858,
+                "median": 1.5,
+                "std_ddof1": 1.176,
+                "variance_ddof1": 1.382
+            }
+        },
+        "distribution": {
+            "CO": {
+                "unit": "ug/m^3",
+                "q25": 500.0,
+                "q75": 1400.0,
+                "iqr": 900.0,
+                "range": 9900.0,
+                "min": 100.0,
+                "max": 10000.0,
+                "skewness": 2.601
+            },
+            "TEMP": {
+                "unit": "deg C",
+                "q25": 3.2,
+                "q75": 24.2,
+                "iqr": 21.0,
+                "range": 54.1,
+                "min": -16.8,
+                "max": 37.3,
+                "skewness": -0.154
+            },
+            "WSPM": {
+                "unit": "m/s",
+                "q25": 1.0,
+                "q75": 2.4,
+                "iqr": 1.4,
+                "range": 8.9,
+                "min": 0.0,
+                "max": 8.9,
+                "skewness": 1.224
+            }
+        },
+        "outliers": {
+            "CO": {
+                "unit": "ug/m^3",
+                "lower_fence": -850.0,
+                "upper_fence": 2750.0,
+                "outlier_count": 858,
+                "outlier_pct": 9.92
+            },
+            "TEMP": {
+                "unit": "deg C",
+                "lower_fence": -28.3,
+                "upper_fence": 55.7,
+                "outlier_count": 0,
+                "outlier_pct": 0.0
+            },
+            "WSPM": {
+                "unit": "m/s",
+                "lower_fence": -1.1,
+                "upper_fence": 4.5,
+                "outlier_count": 311,
+                "outlier_pct": 3.6
+            }
+        },
+        "correlations": {
+            "CO_vs_TEMP": {
+                "pearson_r": -0.3674,
+                "p_value": 1.3412e-274,
+                "interpretation": "Negative correlation: lower surface temperatures coincide with elevated CO concentrations."
+            },
+            "CO_vs_WSPM": {
+                "pearson_r": -0.3605,
+                "p_value": 1.0866e-263,
+                "interpretation": "Negative correlation: low wind speeds (stagnant air) coincide with higher CO accumulation."
+            }
+        },
+        "group_comparison": {
+            "Winter (DJF)": {
+                "count": 2170,
+                "mean_CO": 1804.608,
+                "median_CO": 1000.0,
+                "std_CO_ddof1": 1754.354,
+                "iqr_CO": 2200.0
+            },
+            "Summer (JJA)": {
+                "count": 2167,
+                "mean_CO": 782.833,
+                "median_CO": 700.0,
+                "std_CO_ddof1": 381.97,
+                "iqr_CO": 500.0
+            }
+        }
+    },
+    "preview_rows": [
+        {
+            "timestamp": "2016-01-01 00:00:00",
+            "station": "Aotizhongxin",
+            "CO": 5300.0,
+            "TEMP": -2.5,
+            "WSPM": 1.1,
+            "PRES": 1024.5,
+            "season": "Winter (DJF)"
+        },
+        {
+            "timestamp": "2016-01-01 01:00:00",
+            "station": "Aotizhongxin",
+            "CO": 5400.0,
+            "TEMP": -3.5,
+            "WSPM": 1.0,
+            "PRES": 1023.8,
+            "season": "Winter (DJF)"
+        },
+        {
+            "timestamp": "2016-01-01 02:00:00",
+            "station": "Aotizhongxin",
+            "CO": 4300.0,
+            "TEMP": -4.7,
+            "WSPM": 0.8,
+            "PRES": 1023.7,
+            "season": "Winter (DJF)"
+        },
+        {
+            "timestamp": "2016-01-01 03:00:00",
+            "station": "Aotizhongxin",
+            "CO": 4100.0,
+            "TEMP": -3.6,
+            "WSPM": 1.5,
+            "PRES": 1023.1,
+            "season": "Winter (DJF)"
+        },
+        {
+            "timestamp": "2016-01-01 04:00:00",
+            "station": "Aotizhongxin",
+            "CO": 3600.0,
+            "TEMP": -5.1,
+            "WSPM": 1.0,
+            "PRES": 1022.3,
+            "season": "Winter (DJF)"
+        },
+        {
+            "timestamp": "2016-01-01 05:00:00",
+            "station": "Aotizhongxin",
+            "CO": 3400.0,
+            "TEMP": -5.7,
+            "WSPM": 1.2,
+            "PRES": 1021.7,
+            "season": "Winter (DJF)"
+        },
+        {
+            "timestamp": "2016-01-01 06:00:00",
+            "station": "Aotizhongxin",
+            "CO": 4000.0,
+            "TEMP": -6.3,
+            "WSPM": 0.7,
+            "PRES": 1021.1,
+            "season": "Winter (DJF)"
+        },
+        {
+            "timestamp": "2016-01-01 07:00:00",
+            "station": "Aotizhongxin",
+            "CO": 3700.0,
+            "TEMP": -6.8,
+            "WSPM": 0.7,
+            "PRES": 1021.1,
+            "season": "Winter (DJF)"
+        },
+        {
+            "timestamp": "2016-01-01 08:00:00",
+            "station": "Aotizhongxin",
+            "CO": 2300.0,
+            "TEMP": -6.8,
+            "WSPM": 0.9,
+            "PRES": 1021.2,
+            "season": "Winter (DJF)"
+        },
+        {
+            "timestamp": "2016-01-01 09:00:00",
+            "station": "Aotizhongxin",
+            "CO": 2800.0,
+            "TEMP": -3.6,
+            "WSPM": 1.2,
+            "PRES": 1021.5,
+            "season": "Winter (DJF)"
+        }
+    ]
+}

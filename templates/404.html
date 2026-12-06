@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}404 Not Found | ENV-01 Portal{% endblock %}
+
+{% block content %}
+<div class="card" style="text-align: center; padding: 48px 20px;">
+    <span class="pulse-badge">ERROR 404</span>
+    <h2 style="font-size: 2rem; color: #4A0E12; margin: 10px 0;">Page Not Found</h2>
+    <p style="color: var(--text-muted); max-width: 480px; margin: 0 auto 24px;">
+        The requested route or dataset resource does not exist on the ENV-01 Analytics Portal.
+    </p>
+    <a href="{{ url_for('home') }}" class="btn btn-accent">Return to Home</a>
+</div>
+{% endblock %}

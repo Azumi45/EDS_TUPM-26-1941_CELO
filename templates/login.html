@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Sign In | ENV-01 Portal{% endblock %}
+
+{% block content %}
+<div class="auth-stage" id="authStage">
+    <div class="atmo-particle"></div>
+    <div class="atmo-particle"></div>
+    <div class="atmo-particle"></div>
+    <div class="atmo-particle"></div>
+    <div class="atmo-wave"></div>
+
+    <div class="auth-card">
+        <span class="pulse-badge">ENV-01 SECURE ACCESS</span>
+        <h2>Sign In to Portal</h2>
+        <p class="auth-subtitle">Authenticate to explore Aotizhongxin CO concentration analytics and interactive simulations.</p>
+
+        <form method="POST" novalidate>
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                {{ form.email.label }}
+                {{ form.email(class="form-control", placeholder="researcher@tup.edu.ph") }}
+                {% for err in form.email.errors %}
+                    <span class="field-error">{{ err }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.password.label }}
+                {{ form.password(class="form-control", placeholder="Enter your password") }}
+                {% for err in form.password.errors %}
+                    <span class="field-error">{{ err }}</span>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="btn btn-accent" style="width: 100%; margin-top: 6px;">Sign In</button>
+        </form>
+
+        <p style="margin-top: 16px; font-size: 0.9rem; text-align: center;">
+            Need an account? <a href="{{ url_for('register') }}" style="color: #C8102E; font-weight: 600;">Create one here</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Interactive atmospheric particle parallax on mouse movement
+    const stage = document.getElementById('authStage');
+    const particles = document.querySelectorAll('.atmo-particle');
+    if (stage) {
+        stage.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / window.innerWidth - 0.5) * 24;
+            const y = (e.clientY / window.innerHeight - 0.5) * 24;
+            particles.forEach((p, idx) => {
+                const factor = (idx + 1) * 0.4;
+                p.style.transform = `translate(${x * factor}px, ${y * factor}px)`;
+            });
+        });
+    }
+</script>
+{% endblock %}

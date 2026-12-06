@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Sign Up | ENV-01 Portal{% endblock %}
+
+{% block content %}
+<div class="auth-stage" id="authStage">
+    <div class="atmo-particle"></div>
+    <div class="atmo-particle"></div>
+    <div class="atmo-particle"></div>
+    <div class="atmo-particle"></div>
+    <div class="atmo-wave"></div>
+
+    <div class="auth-card">
+        <span class="pulse-badge">NEW RESEARCHER REGISTRATION</span>
+        <h2>Create Account</h2>
+        <p class="auth-subtitle">Register to unlock protected statistical models, static plots, and animated trajectories.</p>
+
+        <form method="POST" novalidate>
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                {{ form.email.label }}
+                {{ form.email(class="form-control", placeholder="researcher@tup.edu.ph") }}
+                {% for err in form.email.errors %}
+                    <span class="field-error">{{ err }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.password.label }}
+                {{ form.password(class="form-control", placeholder="Minimum 6 characters") }}
+                {% for err in form.password.errors %}
+                    <span class="field-error">{{ err }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.confirm_password.label }}
+                {{ form.confirm_password(class="form-control", placeholder="Re-enter your password") }}
+                {% for err in form.confirm_password.errors %}
+                    <span class="field-error">{{ err }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.role.label }}
+                {{ form.role(class="form-control") }}
+            </div>
+
+            <button type="submit" class="btn btn-accent" style="width: 100%; margin-top: 6px;">Create Account</button>
+        </form>
+
+        <p style="margin-top: 16px; font-size: 0.9rem; text-align: center;">
+            Already registered? <a href="{{ url_for('login') }}" style="color: #C8102E; font-weight: 600;">Sign in here</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const stage = document.getElementById('authStage');
+    const particles = document.querySelectorAll('.atmo-particle');
+    if (stage) {
+        stage.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / window.innerWidth - 0.5) * 24;
+            const y = (e.clientY / window.innerHeight - 0.5) * 24;
+            particles.forEach((p, idx) => {
+                const factor = (idx + 1) * 0.4;
+                p.style.transform = `translate(${x * factor}px, ${y * factor}px)`;
+            });
+        });
+    }
+</script>
+{% endblock %}

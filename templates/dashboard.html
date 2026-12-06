@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+{% block title %}Research Dashboard | ENV-01{% endblock %}
+
+{% block content %}
+<div class="card" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;">
+    <div>
+        <span class="pulse-badge">PROTECTED RESEARCH WORKSPACE</span>
+        <h2 style="margin: 4px 0;">{{ results.project_title if results else 'ENV-01 Analytics Dashboard' }}</h2>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+        <form action="{{ url_for('run_pipeline_route') }}" method="POST" style="margin: 0;">
+            {{ action_form.hidden_tag() }}
+            <button type="submit" class="btn btn-accent">Refresh / Run Pipeline</button>
+        </form>
+        <a href="{{ url_for('download_output', file_type='csv') }}" class="btn">Download Cleaned CSV</a>
+        <a href="{{ url_for('download_output', file_type='json') }}" class="btn">Download Summary JSON</a>
+        <form action="{{ url_for('simulate_error') }}" method="POST" style="margin: 0;">
+            {{ action_form.hidden_tag() }}
+            <button type="submit" class="btn btn-danger-outline" title="Demonstrates graceful handling of missing dataset files">Test Error Handling</button>
+        </form>
+    </div>
+</div>
+
+{% if results %}
+<!-- KPI SUMMARY CARDS -->
+<div class="grid-3" style="margin-bottom: 22px;">
+    <div class="kpi-box">
+        <div class="kpi-label">Clean Hourly Records (2016)</div>
+        <div class="kpi-value">{{ results.cleaning_summary.final_clean_rows }}</div>
+        <div style="font-size: 0.82rem; color: var(--text-muted);">From {{ results.cleaning_summary.initial_filtered_rows }} raw rows ({{ results.cleaning_summary.missing_rows_dropped }} incomplete dropped)</div>
+    </div>
+
+    <div class="kpi-box accent">
+        <div class="kpi-label">Mean / Median CO Concentration</div>
+        <div class="kpi-value">{{ results.statistics.descriptive.CO.mean }} / {{ results.statistics.descriptive.CO.median }}</div>
+        <div style="font-size: 0.82rem; color: var(--text-muted);">&mu;g/m&sup3; (Sample SD: {{ results.statistics.descriptive.CO.std_ddof1 }} &mu;g/m&sup3;)</div>
+    </div>
+
+    <div class="kpi-box">
+        <div class="kpi-label">Pearson Correlation (CO vs. TEMP / Wind)</div>
+        <div class="kpi-value">r = {{ results.statistics.correlations.CO_vs_TEMP.pearson_r }} / {{ results.statistics.correlations.CO_vs_WSPM.pearson_r }}</div>
+        <div style="font-size: 0.82rem; color: var(--text-muted);">Inverse association with temperature &amp; wind speed</div>
+    </div>
+</div>
+
+<!-- DATA CLEANING & DESCRIPTIVE STATISTICS TABLES -->
+<div class="grid-2">
+    <div class="card">
+        <h3 style="margin-top: 0; color: #4A0E12;">1. Data Cleaning &amp; Quality Audit</h3>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cleaning Metric</th>
+                        <th>Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Initial Filtered Rows (Aotizhongxin, 2016)</td><td><strong>{{ results.cleaning_summary.initial_filtered_rows }}</strong></td></tr>
+                    <tr><td>Duplicate Timestamps Removed</td><td>{{ results.cleaning_summary.duplicates_removed }}</td></tr>
+                    <tr><td>Invalid Negative Values Removed</td><td>{{ results.cleaning_summary.invalid_values_removed }}</td></tr>
+                    <tr><td>Incomplete Sensor Rows Dropped</td><td>{{ results.cleaning_summary.missing_rows_dropped }}</td></tr>
+                    <tr><td><strong>Final Validated Sample Size (n)</strong></td><td><strong>{{ results.cleaning_summary.final_clean_rows }}</strong></td></tr>
+                    <tr><td>Missing Values Before Cleaning (CO / TEMP / WSPM)</td><td>{{ results.cleaning_summary.missing_counts_by_column.CO }} / {{ results.cleaning_summary.missing_counts_by_column.TEMP }} / {{ results.cleaning_summary.missing_counts_by_column.WSPM }}</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 10px;">
+            <strong>Rule:</strong> {{ results.cleaning_summary.imputation_rule }}
+        </p>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-top: 0; color: #4A0E12;">2. NumPy Descriptive &amp; Distribution Statistics (ddof=1)</h3>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Variable</th>
+                        <th>Mean</th>
+                        <th>Median</th>
+                        <th>Std Dev</th>
+                        <th>IQR</th>
+                        <th>Skewness</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for var, d in results.statistics.descriptive.items() %}
+                    <tr>
+                        <td><strong>{{ var }}</strong> ({{ d.unit }})</td>
+                        <td>{{ d.mean }}</td>
+                        <td>{{ d.median }}</td>
+                        <td>{{ d.std_ddof1 }}</td>
+                        <td>{{ results.statistics.distribution[var].iqr }}</td>
+                        <td>{{ results.statistics.distribution[var].skewness }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 10px;">
+            <strong>Outliers (1.5 &times; IQR):</strong> CO flagged {{ results.statistics.outliers.CO.outlier_count }} high-pollution spikes ({{ results.statistics.outliers.CO.outlier_pct }}% above {{ results.statistics.outliers.CO.upper_fence }} &mu;g/m&sup3;).
+        </p>
+    </div>
+</div>
+
+<!-- GROUP COMPARISON TABLE -->
+<div class="card">
+    <h3 style="margin-top: 0; color: #4A0E12;">3. Seasonal Group Comparison: Winter (DJF) vs. Summer (JJA)</h3>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Comparison Group</th>
+                    <th>Hours (n)</th>
+                    <th>Mean CO (&mu;g/m&sup3;)</th>
+                    <th>Median CO (&mu;g/m&sup3;)</th>
+                    <th>Sample SD (ddof=1)</th>
+                    <th>IQR (&mu;g/m&sup3;)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for grp, gdata in results.statistics.group_comparison.items() %}
+                <tr>
+                    <td><strong>{{ grp }}</strong></td>
+                    <td>{{ gdata.count }}</td>
+                    <td>{{ gdata.mean_CO }}</td>
+                    <td>{{ gdata.median_CO }}</td>
+                    <td>{{ gdata.std_CO_ddof1 }}</td>
+                    <td>{{ gdata.iqr_CO }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p style="font-size: 0.88rem; color: var(--text-dark); margin-top: 10px;">
+        <strong>Interpretation:</strong> Winter exhibits substantially higher mean and median CO concentrations than Summer, coinciding with colder surface temperatures and calm winds that limit vertical dispersion (noting that upper-air profiles are required to directly confirm a thermal inversion).
+    </p>
+</div>
+
+<!-- 3 STATIC GRAPHS (SIDE-BY-SIDE WITH ENGINEERING FINDINGS) -->
+<div class="card">
+    <h3 style="margin-top: 0; color: #4A0E12;">4. Static Statistical Visualizations (Matplotlib High-DPI Exports)</h3>
+
+    <!-- Figure 1 Row -->
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center; border: 1px solid var(--border-light); border-radius: 8px; padding: 14px; margin-bottom: 16px;">
+        <div style="flex: 1 1 460px;">
+            <img src="{{ url_for('serve_static_output', filename='static_1_co_histogram.png') }}" alt="CO Histogram" style="width: 100%; border-radius: 6px;">
+        </div>
+        <div style="flex: 1 1 300px;">
+            <span class="pulse-badge">FIGURE 1 &bull; FREQUENCY DISTRIBUTION</span>
+            <h4 style="margin: 4px 0 8px; color: #4A0E12;">Right-Skewed CO Concentration Profile</h4>
+            <p style="font-size: 0.9rem; line-height: 1.55; margin: 0 0 8px;">
+                <strong>Scope &amp; Units:</strong> Hourly Carbon Monoxide (CO, &mu;g/m&sup3;) at Aotizhongxin Station across <strong>Jan–Dec 2016</strong> (<em>n</em> = 8,649).
+            </p>
+            <p style="font-size: 0.9rem; line-height: 1.55; margin: 0;">
+                <strong>Engineering Finding:</strong> The sample mean (<strong>1195.47 &mu;g/m&sup3;</strong>) exceeds the median (<strong>800.0 &mu;g/m&sup3;</strong>) with a positive skewness of <strong>2.373</strong>, indicating that typical baseline urban concentrations are punctuated by severe pollutant trapping episodes above the 2750.0 &mu;g/m&sup3; upper IQR fence.
+            </p>
+        </div>
+    </div>
+
+    <!-- Figure 2 Row -->
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center; border: 1px solid var(--border-light); border-radius: 8px; padding: 14px; margin-bottom: 16px;">
+        <div style="flex: 1 1 460px;">
+            <img src="{{ url_for('serve_static_output', filename='static_2_season_boxplot.png') }}" alt="Seasonal Boxplot" style="width: 100%; border-radius: 6px;">
+        </div>
+        <div style="flex: 1 1 300px;">
+            <span class="pulse-badge">FIGURE 2 &bull; GROUP COMPARISON</span>
+            <h4 style="margin: 4px 0 8px; color: #4A0E12;">Winter (DJF) vs. Summer (JJA) Accumulation</h4>
+            <p style="font-size: 0.9rem; line-height: 1.55; margin: 0 0 8px;">
+                <strong>Comparison Groups:</strong> <strong>Winter (Dec–Feb 2016, <em>n</em> = 2,170)</strong> vs. <strong>Summer (Jun–Aug 2016, <em>n</em> = 2,167)</strong> in &mu;g/m&sup3;.
+            </p>
+            <p style="font-size: 0.9rem; line-height: 1.55; margin: 0;">
+                <strong>Engineering Finding:</strong> Winter mean CO (<strong>1804.61 &mu;g/m&sup3;</strong>) is more than <strong>2.3&times; higher</strong> than Summer (<strong>782.83 &mu;g/m&sup3;</strong>), with an IQR over four times wider (2200.0 vs. 500.0 &mu;g/m&sup3;). Cold-season stagnation strongly amplifies ground-level CO buildup, though vertical temperature profiles are needed to confirm upper-air inversions.
+            </p>
+        </div>
+    </div>
+
+    <!-- Figure 3 Row -->
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center; border: 1px solid var(--border-light); border-radius: 8px; padding: 14px;">
+        <div style="flex: 1 1 460px;">
+            <img src="{{ url_for('serve_static_output', filename='static_3_temp_co_scatter.png') }}" alt="Temperature vs CO Scatter" style="width: 100%; border-radius: 6px;">
+        </div>
+        <div style="flex: 1 1 300px;">
+            <span class="pulse-badge">FIGURE 3 &bull; MULTIVARIATE CORRELATION</span>
+            <h4 style="margin: 4px 0 8px; color: #4A0E12;">Surface Temperature &amp; Wind Dispersion Effect</h4>
+            <p style="font-size: 0.9rem; line-height: 1.55; margin: 0 0 8px;">
+                <strong>Variables &amp; Units:</strong> CO (&mu;g/m&sup3;) vs. Surface Temperature (&deg;C) and Wind Speed WSPM (m/s), <strong>Jan–Dec 2016</strong>.
+            </p>
+            <p style="font-size: 0.9rem; line-height: 1.55; margin: 0;">
+                <strong>Engineering Finding:</strong> CO correlates negatively with both surface temperature (<strong><em>r</em> = -0.3674</strong>) and wind speed (<strong><em>r</em> = -0.3605</strong>). Extreme CO spikes (&gt;4000 &mu;g/m&sup3;) cluster almost exclusively when temperatures drop below 5 &deg;C and wind speeds fall below 2.0 m/s.
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- 2 PLAYABLE DATA ANIMATIONS (SIDE-BY-SIDE WITH FRAME EXPLANATIONS) -->
+<div class="card">
+    <h3 style="margin-top: 0; color: #4A0E12;">5. Interactive Data Animations (Plotly Controls)</h3>
+    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px;">
+        Use the <strong>Play</strong> and <strong>Pause</strong> buttons inside each interactive chart to step through the 2016 dataset.
+    </p>
+
+    <!-- Animation 1 Row -->
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center; border: 1px solid var(--border-light); border-radius: 8px; padding: 14px; margin-bottom: 16px;">
+        <div style="flex: 1 1 560px;">
+            <iframe src="{{ url_for('serve_animation_output', filename='anim_1_monthly_scatter.html') }}" width="100%" height="500" frameborder="0" title="Animation 1"></iframe>
+        </div>
+        <div style="flex: 1 1 280px;">
+            <span class="pulse-badge">ANIMATION 1 &bull; MONTHLY REGIME SHIFT</span>
+            <h4 style="margin: 4px 0 8px; color: #4A0E12;">Monthly CO vs. Temperature &amp; Wind Evolution</h4>
+            <p style="font-size: 0.9rem; line-height: 1.55; margin: 0 0 8px;">
+                <strong>Meaning of Animation Frames:</strong> Each frame isolates <strong>one calendar month from Jan 2016 to Dec 2016</strong>, plotting hourly CO (&mu;g/m&sup3;) against surface temperature (&deg;C) colored by wind speed (m/s).
+            </p>
+            <p style="font-size: 0.9rem; line-height: 1.55; margin: 0;">
+                <strong>Engineering Finding:</strong> Playing through all 12 frames demonstrates a clear seasonal migration—data clouds shift from high-CO, sub-zero, low-wind regimes in Jan–Feb and Nov–Dec into compressed, low-CO regimes during warm summer months (Jun–Aug).
+            </p>
+        </div>
+    </div>
+
+    <!-- Animation 2 Row -->
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center; border: 1px solid var(--border-light); border-radius: 8px; padding: 14px;">
+        <div style="flex: 1 1 560px;">
+            <iframe src="{{ url_for('serve_animation_output', filename='anim_2_cumulative_trend.html') }}" width="100%" height="500" frameborder="0" title="Animation 2"></iframe>
+        </div>
+        <div style="flex: 1 1 280px;">
+            <span class="pulse-badge">ANIMATION 2 &bull; CUMULATIVE TRAJECTORY</span>
+            <h4 style="margin: 4px 0 8px; color: #4A0E12;">2016 Daily Mean CO Accumulation Timeline</h4>
+            <p style="font-size: 0.9rem; line-height: 1.55; margin: 0 0 8px;">
+                <strong>Meaning of Animation Frames:</strong> Each frame cumulatively appends <strong>one consecutive month of daily mean CO concentrations (&mu;g/m&sup3;)</strong> from January 1 through December 31, 2016.
+            </p>
+            <p style="font-size: 0.9rem; line-height: 1.55; margin: 0;">
+                <strong>Engineering Finding:</strong> The progressive trajectory shows that high-pollution events occur as multi-day sawtooth buildup-and-flush cycles during cold months, followed by rapid dispersion once wind speeds increase.
+            </p>
+        </div>
+    </div>
+</div>
+
+
+<!-- CLEANED DATASET PREVIEW TABLE -->
+<div class="card">
+    <h3 style="margin-top: 0; color: #4A0E12;">6. Cleaned Dataset Preview (First 10 Validated Records)</h3>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Station</th>
+                    <th>CO (&mu;g/m&sup3;)</th>
+                    <th>TEMP (&deg;C)</th>
+                    <th>WSPM (m/s)</th>
+                    <th>PRES (hPa)</th>
+                    <th>Season</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in results.preview_rows %}
+                <tr>
+                    <td>{{ row.timestamp }}</td>
+                    <td>{{ row.station }}</td>
+                    <td>{{ row.CO }}</td>
+                    <td>{{ row.TEMP }}</td>
+                    <td>{{ row.WSPM }}</td>
+                    <td>{{ row.PRES }}</td>
+                    <td>{{ row.season }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
