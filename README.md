@@ -24,48 +24,6 @@ This web application extends the Laboratory Activity 10 Flask authentication fou
   * Institutional `@tup.edu.ph` domain validation on registration and login forms.
   * Protected **Research Dashboard** (`/dashboard`) with pipeline regeneration controls, statistical tables, 3 high-DPI static PNG graphs, 2 playable Plotly HTML animations, CSV/JSON exports, and graceful `PipelineError` handling.
 
-## Repository Structure
-```text
-EDS_TUPM-26-1941_Celo/
-├── analysis/
-│   ├── __init__.py
-│   └── pipeline.py
-├── data/
-│   └── PRSA_Data_Aotizhongxin_20130301-20170228.csv
-├── outputs/
-│   ├── animations/
-│   │   ├── anim_1_monthly_scatter.html
-│   │   └── anim_2_cumulative_trend.html
-│   ├── static/
-│   │   ├── static_1_co_histogram.png
-│   │   ├── static_2_season_boxplot.png
-│   │   └── static_3_temp_co_scatter.png
-│   └── tables/
-│       ├── analysis_results.json
-│       └── cleaned_aotizhongxin_2016.csv
-├── static/
-│   ├── css/
-│   │   └── style.css
-│   └── images/
-│       └── TUP.jpg
-├── templates/
-│   ├── 404.html
-│   ├── about.html
-│   ├── base.html
-│   ├── dashboard.html
-│   ├── home.html
-│   ├── login.html
-│   ├── logout.html
-│   └── register.html
-├── .env.example
-├── .gitignore
-├── README.md
-├── app.py
-├── forms.py
-├── models.py
-└── requirements.txt
-```
-
 ## Setup & Execution Instructions
 1. **Clone the repository:**
    ```bash
